@@ -1,0 +1,369 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>【论文阅读】【NIPS 26'】PhGPO：提升大模型利用信息的效率，踩在巨人的肩膀上 | 西风的学习记录</title><meta name="author" content="ZEPHeyrr"><meta name="copyright" content="ZEPHeyrr"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="把“历史上成功过的工具调用路径”总结成一张带信息素的工具转移图，再用它给GRPO的采样加先验：借助这种蚁群寻找食物的思路，解决 LLM 智能体难以完成几十步长工具链的新问题。 基本信息 标题：PhGPO: Pheromone-Guided Policy Optimization for Long-Horizon Tool Planning（用“信息素”引导策略优化的长程工具规划）  会议：Neur">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【论文阅读】【NIPS 26&#39;】PhGPO：提升大模型利用信息的效率，踩在巨人的肩膀上">
+<meta property="og:url" content="https://zepheyrr.github.io/2026/12/05/PhGPO/index.html">
+<meta property="og:site_name" content="西风的学习记录">
+<meta property="og:description" content="把“历史上成功过的工具调用路径”总结成一张带信息素的工具转移图，再用它给GRPO的采样加先验：借助这种蚁群寻找食物的思路，解决 LLM 智能体难以完成几十步长工具链的新问题。 基本信息 标题：PhGPO: Pheromone-Guided Policy Optimization for Long-Horizon Tool Planning（用“信息素”引导策略优化的长程工具规划）  会议：Neur">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zepheyrr.github.io/2026/12/05/PhGPO/QQ20261205-140340.png">
+<meta property="article:published_time" content="2026-12-05T03:13:32.000Z">
+<meta property="article:modified_time" content="2026-12-05T06:09:34.000Z">
+<meta property="article:author" content="ZEPHeyrr">
+<meta property="article:tag" content="读论文">
+<meta property="article:tag" content="大模型安全">
+<meta property="article:tag" content="NIPS">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://zepheyrr.github.io/2026/12/05/PhGPO/QQ20261205-140340.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "【论文阅读】【NIPS 26'】PhGPO：提升大模型利用信息的效率，踩在巨人的肩膀上",
+  "url": "https://zepheyrr.github.io/2026/12/05/PhGPO/",
+  "image": "https://zepheyrr.github.io/2026/12/05/PhGPO/QQ20261205-140340.png",
+  "datePublished": "2026-12-05T03:13:32.000Z",
+  "dateModified": "2026-12-05T06:09:34.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "ZEPHeyrr",
+      "url": "https://zepheyrr.github.io/"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.jpg"><link rel="canonical" href="https://zepheyrr.github.io/2026/12/05/PhGPO/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '【论文阅读】【NIPS 26\'】PhGPO：提升大模型利用信息的效率，踩在巨人的肩膀上',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sviptzk/StaticFile_HEXO@latest/butterfly/css/macblack.css"><link rel="stylesheet" href="/css/mouse.css"><link rel="stylesheet" href="/css/trans.css"><meta name="generator" content="Hexo 7.3.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/favicon.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">72</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">45</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/Message/"><i class="fa-fw fa fa-envelope-open"></i><span> 留言</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(2026/12/05/PhGPO/QQ20261205-140340.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">西风的学习记录</span></a><a class="nav-page-title" href="/"><span class="site-name">【论文阅读】【NIPS 26'】PhGPO：提升大模型利用信息的效率，踩在巨人的肩膀上</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/Message/"><i class="fa-fw fa fa-envelope-open"></i><span> 留言</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">【论文阅读】【NIPS 26'】PhGPO：提升大模型利用信息的效率，踩在巨人的肩膀上</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-05T03:13:32.000Z" title="发表于 2026-12-05 11:13:32">2026-12-05</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-05T06:09:34.000Z" title="更新于 2026-12-05 14:09:34">2026-12-05</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%8D%9A%E6%96%87/">博文</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><p>把“历史上成功过的工具调用路径”总结成一张带信息素的工具转移图，再用它给<a target="_blank" rel="noopener" href="https://zhuanlan.zhihu.com/p/21046265072">GRPO</a>的采样加先验：借助这种蚁群寻找食物的思路，解决 LLM 智能体难以完成几十步长工具链的新问题。</p>
+<h1 id="基本信息"><a href="#基本信息" class="headerlink" title="基本信息"></a>基本信息</h1><ul>
+<li><p>标题：PhGPO: Pheromone-Guided Policy Optimization for Long-Horizon Tool Planning（用“信息素”引导策略优化的长程工具规划）</p>
+</li>
+<li><p>会议：<strong>NeurIPS</strong>（Conference on Neural Information Processing Systems）是机器学习领域规模最大、影响力最高的年度会议之一，中国计算机学会（CCF）推荐 <strong>A 类</strong>会议；覆盖深度学习、强化学习、智能体、生成模型等方向，近年对 LLM Agent 与工具学习（tool learning）投入显著增加，2026 年这届设有专门的 Poster 与 Evaluations &amp; Datasets 轨道。</p>
+</li>
+<li><p><a target="_blank" rel="noopener" href="https://arxiv.org/abs/2602.13691">[2602.13691] PhGPO: Pheromone-Guided Policy Optimization for Long-Horizon Tool Planning</a></p>
+</li>
+</ul>
+<h1 id="解决问题："><a href="#解决问题：" class="headerlink" title="解决问题："></a>解决问题：</h1><p>LLM 智能体的长程工具规划。真实任务往往要连续调用 10–20 个工具（Toolathlon 平均 13.48 步），候选工具成百上千，探索空间组合爆炸。</p>
+<p><strong>现有 RL 方法的症结</strong>：</p>
+<ul>
+<li>交互经验被<strong>隐式</strong>吸收进策略参数，没有留下“哪条转移曾经成功”的显式记录；</li>
+<li>一条成功轨迹只当作当前训练的即时奖励，<strong>无法被后续训练复用</strong>；</li>
+<li>成功样本本就稀疏，模型只能反复“重新发现”相似的长程路径，样本效率极低。</li>
+</ul>
+<h1 id="PhGPO"><a href="#PhGPO" class="headerlink" title="PhGPO"></a>PhGPO</h1><p><img src="/2026/12/05/PhGPO/QQ20261205-140340.png" alt="框架"></p>
+<p><u><em>把 PhGPO 画成“一张图 + 两个阶段”：左侧是工具转移图，实线是工具→工具的转移边，虚线是工具→参数调用的关联边，每条边都挂着两层数字：任务无关的全局信息素与从记忆库检索出来的任务相关信息素，二者按置信度加权融合；中间是信息的流动，已验证成功的轨迹沿走过的边“沉积”信息素，没被走的边随时间“蒸发”，于是图上的高亮逐渐收敛到参考链路上；右侧是训练流水线，从“监督式下一工具预热”进入“渐进式信息素引导 RL”：初期用 oracle 注入正确工具（概率逐步衰减），后期完全交给策略自己走，最终进入“完全信息素引导的策略优化”。整张图强调：先验不是写死的规则，而是<strong>从成功经验里形成、并且会随策略演进而更新</strong>的统计量。</em></u></p>
+<h3 id="工具转移图（MCP-支撑）"><a href="#工具转移图（MCP-支撑）" class="headerlink" title="工具转移图（MCP 支撑）"></a>工具转移图（MCP 支撑）</h3><ul>
+<li>节点 <code>V_Tool</code>：MCP 暴露的基础工具；有向边 <code>(v_i, v_j)</code> 表示“在轨迹中 v_j 紧跟在 v_i 之后”。</li>
+<li>两层动作：先选<strong>工具</strong>，再选<strong>参数调用模式</strong>（argument invocation）。对每个工具维护高频调用集合 <code>V_Arg(v_i)</code>，并建立“工具→调用”关联边 <code>E_arg</code>。</li>
+<li>这样一条轨迹就是图上的路径，“转移经验”可以精确记录在边上。</li>
+</ul>
+<h3 id="信息素-显式转移先验"><a href="#信息素-显式转移先验" class="headerlink" title="信息素 &#x3D; 显式转移先验"></a>信息素 &#x3D; 显式转移先验</h3><p>借鉴蚁群优化（ACO）：信息素记录“历史上哪些路径走得通”，并随成功再次沉积、随时间蒸发。</p>
+<ul>
+<li><strong>任务无关信息素</strong> <code>τ_agn</code>：全局统计，工具转移边与工具→调用边各一套。</li>
+<li><strong>任务相关信息素</strong> <code>τ_dep</code>：每条边配一个记忆库 <code>M_ij</code>，存 <code>(任务嵌入, 沉积分)</code>；来了新任务 x，用句向量检索相似记忆，按相似度加权平均得到该边在<strong>当前任务</strong>下的信息素，并给出置信度 <code>c_ij</code>（记忆太少就不太可信）。</li>
+<li><strong>融合</strong>：<code>τ = (1 − w·c_ij)·τ_agn + w·c_ij·τ_dep</code>，再裁剪到 <code>[τ_min, τ_max]</code>，防止过度集中。</li>
+<li><strong>沉积与蒸发</strong>：<code>τ ← clip((1−ρ)τ + α·q(φ))</code>，其中 <code>q(φ)</code> 是轨迹与参考轨迹的匹配率（只在“已验证成功”时沉积），ρ 是蒸发率。质量越高的轨迹沉积越多，旧统计会被蒸发掉。</li>
+</ul>
+<h3 id="渐进式训练"><a href="#渐进式训练" class="headerlink" title="渐进式训练"></a>渐进式训练</h3><ol>
+<li><strong>监督预热</strong>：用“下一个工具预测”目标做 warm-up，把策略从随机选工具拉到“会选工具”。</li>
+<li><strong>信息素引导的 RL</strong>：骨干是 GRPO。轨迹生成时把信息素作为 log-space 先验叠加到下一工具分布上。</li>
+<li><strong>混合课程（关键）</strong>：训练早期以概率 <code>p_tf</code> 注入“正确的下一个工具”（teacher forcing），<code>p_tf</code> 从 1.0 线性衰减到 0.15，逐步把控制权交还给策略；只有当 <code>p_tf</code> 降到阈值以下，才把轨迹收进精英回放池，避免“被喂出来的成功”污染信息素。</li>
+<li><strong>奖励</strong>：意图奖励 <code>r_intent</code>（是否走到参考工具）+ 执行奖励 <code>r_exec</code>（工具是否成功执行），信息素影响系数 λ 线性升到 0.7。</li>
+</ol>
+<h1 id="实验"><a href="#实验" class="headerlink" title="实验"></a>实验</h1><p><strong>设置</strong></p>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>基准</td>
+<td>Toolathlon（618 工具、平均 13.48 步）、TRAJECT-Bench（381 工具、6.36 步）、TOUCAN 多步子集（850 工具、3.16 步）</td>
+</tr>
+<tr>
+<td>骨干</td>
+<td>Qwen2.5-7B、Llama3.1-8B，LoRA（r&#x3D;64）</td>
+</tr>
+<tr>
+<td>指标</td>
+<td>Match Ratio（与参考轨迹的工具序列匹配度）、TSR（GPT-4o 作为裁判判定任务是否完成）</td>
+</tr>
+<tr>
+<td>基线</td>
+<td>ReAct &#x2F; Plan-and-Solve &#x2F; Beyond-ReAct；Gorilla &#x2F; ToolReAGt &#x2F; Tool Graph Retriever；ToRL &#x2F; StepTool &#x2F; TreeRL；ToolNet &#x2F; GAP &#x2F; NaviAgent &#x2F; GTool</td>
+</tr>
+<tr>
+<td>关键超参</td>
+<td>温度 0.7、top-K&#x3D;20、随机探索 0.05、λ_max&#x3D;0.7、轨迹上限 20 步、每组 5 条 rollout</td>
+</tr>
+</tbody></table>
+<p><strong>主结果（Match R. &#x2F; TSR，%）</strong></p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>Toolathlon (Qwen)</th>
+<th>Toolathlon (Llama)</th>
+<th>TRAJECT (Qwen)</th>
+<th>TRAJECT (Llama)</th>
+<th>TOUCAN (Qwen)</th>
+<th>TOUCAN (Llama)</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>最强基线（GTool &#x2F; TreeRL）</td>
+<td>20.60 &#x2F; 17.82</td>
+<td>16.50 &#x2F; 14.22</td>
+<td>35.45 &#x2F; 27.82</td>
+<td>26.33 &#x2F; 20.04</td>
+<td>30.65 &#x2F; 18.74</td>
+<td>20.20 &#x2F; 18.62</td>
+</tr>
+<tr>
+<td><strong>PhGPO</strong></td>
+<td><strong>25.25 &#x2F; 20.34</strong></td>
+<td><strong>22.83 &#x2F; 19.76</strong></td>
+<td><strong>41.62 &#x2F; 32.18</strong></td>
+<td><strong>31.84 &#x2F; 22.66</strong></td>
+<td><strong>35.17 &#x2F; 26.28</strong></td>
+<td><strong>24.67 &#x2F; 19.86</strong></td>
+</tr>
+</tbody></table>
+<ul>
+<li>相比提示类与检索类基线，学习类方法整体更强，说明“上下文推理”难以维持多步一致性；</li>
+<li>相比图导航类与 RL 类基线，PhGPO 的优势来自“采样阶段就被先验引导”，而非事后重排；</li>
+<li>TSR 的提升说明它不只是“模仿参考路径”，而是真的更能把任务做完。</li>
+</ul>
+<p><strong>消融（Toolathlon, Qwen）</strong></p>
+<table>
+<thead>
+<tr>
+<th>变体</th>
+<th>Match R.</th>
+<th>TSR</th>
+<th>说明</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>w&#x2F;o Pheromone</td>
+<td>21.23</td>
+<td>16.72</td>
+<td>去掉显式先验，掉 4.02 &#x2F; 3.62</td>
+</tr>
+<tr>
+<td>w&#x2F;o Mixed Curriculum</td>
+<td>19.34</td>
+<td>14.86</td>
+<td><strong>掉得最多</strong>（5.91 &#x2F; 5.48）：早期没有 oracle 引导，信息素统计不可靠</td>
+</tr>
+<tr>
+<td>Static Prior</td>
+<td>23.93</td>
+<td>18.71</td>
+<td>冻结信息素，无法跟随策略演进</td>
+</tr>
+<tr>
+<td>w&#x2F;o Evaporation</td>
+<td>21.72</td>
+<td>16.28</td>
+<td>不蒸发会被陈旧统计拖累</td>
+</tr>
+<tr>
+<td>w&#x2F;o Task-dependent</td>
+<td>22.45</td>
+<td>17.35</td>
+<td>只用全局先验，缺少任务匹配</td>
+</tr>
+<tr>
+<td><strong>全量</strong></td>
+<td><strong>25.25</strong></td>
+<td><strong>20.34</strong></td>
+<td>—</td>
+</tr>
+</tbody></table>
+<p><strong>可视化</strong>：训练中信息素矩阵逐渐向参考链路 <code>WebSearch→FetchHTML→WriteFile→ReadFile→RunCmd</code> 集中，无关转移被蒸发，参考边上的信息素从 15.9 升到 19.1。</p>
+<p><strong>局限</strong>：依赖“可验证的成功轨迹”；参数调用建模仍较粗；工具 API 动态变化时先验需要重新积累。</p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://zepheyrr.github.io">ZEPHeyrr</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://zepheyrr.github.io/2026/12/05/PhGPO/">https://zepheyrr.github.io/2026/12/05/PhGPO/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://zepheyrr.github.io" target="_blank">西风的学习记录</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/%E8%AF%BB%E8%AE%BA%E6%96%87/">读论文</a><a class="post-meta__tags" href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B%E5%AE%89%E5%85%A8/">大模型安全</a><a class="post-meta__tags" href="/tags/NIPS/">NIPS</a></div><div class="post-share"><div class="social-share" data-image="/2026/12/05/PhGPO/QQ20261205-140340.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related" href="/2026/11/15/dasaiyuanti3/" title="【CTFSHOW】 web入门大赛原题一（WEB690-）"><img class="cover" src="/img/ctf.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">【CTFSHOW】 web入门大赛原题一（WEB690-）</div></div><div class="info-2"><div class="info-item-1">WEB-690（暂无）题面：12345678910&lt;?php highlight_file(__FILE__);error_reporting(0);$args = $_GET[&#x27;args&#x27;];for ( $i=0; $i&lt;count($args); $i++ )&#123;    if ( !preg_match(&#x27;/^\w+$/&#x27;, $args[$i]) ) //传入的参数里只能由数字字母和下划线        exit(&quot;sorry&quot;);&#125;exec(&#x27;./ &#x27; . implode(&quot; &quot;, $args));//PCRE 的 $ 允许匹配&quot;结尾换行&quot;，所以 &quot;a\n&quot; 能通过 /^\w+$/，而换行在 shell 里等价于 ;  解析这里留一个官方WP，但打法思路要用公网服务器，但我的服务器过期了，所以这题先跳过 在服务器80端口开一个服务，放一个一句话木马： 1&lt;?php...</div></div></div></a><a class="pagination-related" href="/2026/12/05/METAPI/" title="【论文阅读】【NIPS 26'】METAPI：把工具基准改造成提示注入基准"><img class="cover" src="/2026/12/05/METAPI/QQ20261205-141115.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of next post"><div class="info text-right"><div class="info-1"><div class="info-item-1">下一篇</div><div class="info-item-2">【论文阅读】【NIPS 26'】METAPI：把工具基准改造成提示注入基准</div></div><div class="info-2"><div class="info-item-1">它不另造一个规模小、真实性不足的安全沙盒，而是把 AppWorld、VitaBench、Terminal-Bench 这些“真实任务基准”自动改造成提示注入评测场：先明确每段数据归谁所有、谁有权改什么，再自动找注入点、生成目标、优化 payload、回真实环境验证。 基本信息 标题：METAPI： Constructing Prompt Injection Benchmarks from LLM Agent Benchmarks（从 LLM 智能体基准自动构造提示注入基准）  会议：NIPS 26  链接：论文和代码   问题问题：间接提示注入（IPI）的评测远远落后于智能体能力评测。  能力基准迭代飞快：Terminal-Bench 2026 年 7 月 2.0 → 8 月 4.0；EnterpriseOps-Gym 有 1,150 个专家任务、512 个工具、164 张关系表； 安全基准却很“小、慢、假”：最流行的 AgentDojo 只有 97 个良性任务、4 个领域，且是内存里的 Python 模拟； 结果：防御方法在 AgentDojo 上刷出“接近零...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/12/05/METAPI/" title="【论文阅读】【NIPS 26&#39;】METAPI：把工具基准改造成提示注入基准"><img class="cover" src="/2026/12/05/METAPI/QQ20261205-141115.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-05</div><div class="info-item-2">【论文阅读】【NIPS 26&#39;】METAPI：把工具基准改造成提示注入基准</div></div><div class="info-2"><div class="info-item-1">它不另造一个规模小、真实性不足的安全沙盒，而是把 AppWorld、VitaBench、Terminal-Bench 这些“真实任务基准”自动改造成提示注入评测场：先明确每段数据归谁所有、谁有权改什么，再自动找注入点、生成目标、优化 payload、回真实环境验证。 基本信息 标题：METAPI： Constructing Prompt Injection Benchmarks from LLM Agent Benchmarks（从 LLM 智能体基准自动构造提示注入基准）  会议：NIPS 26  链接：论文和代码   问题问题：间接提示注入（IPI）的评测远远落后于智能体能力评测。  能力基准迭代飞快：Terminal-Bench 2026 年 7 月 2.0 → 8 月 4.0；EnterpriseOps-Gym 有 1,150 个专家任务、512 个工具、164 张关系表； 安全基准却很“小、慢、假”：最流行的 AgentDojo 只有 97 个良性任务、4 个领域，且是内存里的 Python 模拟； 结果：防御方法在 AgentDojo 上刷出“接近零...</div></div></div></a><a class="pagination-related" href="/2026/09/24/Agent/" title="【论文阅读】【USENIX 26&#39;】AttriGuard：通过工具调用的归因来对抗Agent中的间接提示词注入"><img class="cover" src="/2026/09/24/Agent/QQ20260924-161115.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-09-24</div><div class="info-item-2">【论文阅读】【USENIX 26&#39;】AttriGuard：通过工具调用的归因来对抗Agent中的间接提示词注入</div></div><div class="info-2"><div class="info-item-1">一些我的碎碎念大模型时代，曾经的网络安全实用技能都受到了不同程度的冲击，Agent+Skill的组合解决90%的传统安全问题。所以研究系统安全的侧重点可以放在大模型自身上来，也就是Security for AI。这是一篇上周刷微信时偶然看到的文章，内容有点老生常谈，无非就是提示词存在注入风险blabla的，但是足够典型，这里做个记录。 论文信息 标题：AttriGuard: Defeating Indirect Prompt Injection in LLM Agents via Causal Attribution of Tool Invocations  链接：pdf   解决问题Agent可以读取文档、调用搜索和工具等，这些外部内容中可能隐藏有隐藏指令，如果这些指令被Agent当作任务要求，攻击者就可以对后续调用环节进行控制，这就是间接提示词注入（Indirect Prompt Injection, IPI）攻击，下称IPI。现有的防御IPI的手段局限在以下四个方面：  输入语义判别范式的泛化性瓶颈。 现有绝大多数防御（检测类、提示工程类、训练对齐类）都将 IPI...</div></div></div></a><a class="pagination-related" href="/2025/10/14/MAGIS/" title="【论文阅读】【NeurIPS 24&#39;】MAGIS：多智能体支撑的大语言模型Github问题解决——通过精心设计的智能体协作来增强问题解决能力"><img class="cover" src="/2025/10/14/MAGIS/MAGIS.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2025-10-14</div><div class="info-item-2">【论文阅读】【NeurIPS 24&#39;】MAGIS：多智能体支撑的大语言模型Github问题解决——通过精心设计的智能体协作来增强问题解决能力</div></div><div class="info-2"><div class="info-item-1">论文信息： 题目：MAGIS: LLM-Based Multi-Agent Framework for GitHub Issue ReSolution 链接：NeurIPS 24’  主要问题类似Github的代码托管平台，其项目通常不是一成不变的，开源软件作者会更新多个版本，并将源码按照版本号推至代码仓，本文的根本目的是解决开源代码产生的各类“issue”，同时研究了多智能体应用对该下游任务的优化性能。本文的主要贡献如下：  我们对llm解决GitHub问题进行了实证分析，探讨了定位代码文件&#x2F;行、代码变更的复杂性与解决成功率之间的相关性。 我们提出了一种新的基于llm的多智能体框架MAGIS，以减轻现有llm在GitHub问题解决上的局限性。我们设计的四类代理及其在规划和编码方面的协作都释放了llm在存储库级别编码任务上的潜力。 我们在SWE-bench数据集上比较了我们的框架和其他强大的大语言模型竞争对手（即GPT-3.5，...</div></div></div></a><a class="pagination-related" href="/2026/12/05/MUZZLE/" title="【论文阅读】【USENIX 26&#39;】MUZZLE：针对间接提示注入的 Web 智能体自适应自动化红队框架"><img class="cover" src="/2026/12/05/MUZZLE/QQ20261205-141705.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-12-05</div><div class="info-item-2">【论文阅读】【USENIX 26&#39;】MUZZLE：针对间接提示注入的 Web 智能体自适应自动化红队框架</div></div><div class="info-2"><div class="info-item-1">基本信息 标题：MUZZLE: Adaptive Agentic Red-Teaming of Web Agents Against Indirect Prompt Injection Attacks（针对间接提示注入的 Web 智能体自适应自动化红队框架）  会议：USENIX Security 与 IEEE S&amp;P、ACM CCS、NDSS 并称系统安全“四大顶会”，CCF 推荐 A 类，以强调真实系统、可复现实验与开源工件著称；2026 年这届在巴尔的摩举办，收录的 Agent 安全工作报告数量明显增长。  链接：论文，代码   问题背景：Web agent 直接操作浏览器（点击、填表、切标签），持续吞入不可信网页内容。而浏览器现有安全机制，如警告弹窗、同源策略、CAPTCHA、会话信任，都是按“人”的注意力与意图设计的。Agent 不需要绕过任何控制，只要利用“技术上被授权、但并非用户本意”的空隙，就能造成伤害。 现有 IPI 研究的三个不足：  人工指定：WASP...</div></div></div></a><a class="pagination-related" href="/2026/10/26/a2a/" title="【论文阅读】【ACSAC 26&#39;】A2ABreak： 对 A2A 协议的系统性安全分析"><img class="cover" src="/2026/10/26/a2a/QQ20261026-121418.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-26</div><div class="info-item-2">【论文阅读】【ACSAC 26&#39;】A2ABreak： 对 A2A 协议的系统性安全分析</div></div><div class="info-2"><div class="info-item-1">论文信息 标题：A2ABreak: Systematic Security Analysis of the A2A Protocol  会议：42nd IEEE Annual Computer Security Applications Conference（ACSAC, CCF B）  链接：预印|工作   解决问题背景：A2A 由 Google 于 2025 年 4 月提出，2025 年 6 月移交 Linux Foundation，数月内获 50+ 厂商（Salesforce、SAP、ServiceNow、MongoDB、LangChain 等）支持，正成为多智能体生态的“水平通信层”——MCP 管 agent 与工具之间的垂直关系，A2A 管 agent 与 agent 之间的水平关系。 为什么危险：  不透明执行（opaque execution）是 A2A 的核心设计原则：委派方看不到远端 agent 的内部推理、工具调用和中间状态。这保护了知识产权，也意味着委派方无法验证对方拿自己的数据、凭证和产物做了什么。 安全要求“软”：大量关键控制写成 SHOULD...</div></div></div></a><a class="pagination-related" href="/2026/10/24/bypassingAIwall/" title="【论文阅读】【USENIX 26&#39;】通过受控释放提示词实现生产环境中的提示防护绕过"><img class="cover" src="/2026/10/24/bypassingAIwall/QQ20261024-183736.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-24</div><div class="info-item-2">【论文阅读】【USENIX 26&#39;】通过受控释放提示词实现生产环境中的提示防护绕过</div></div><div class="info-2"><div class="info-item-1">论文信息 标题：Bypassing Prompt Guards in Production with Controlled-Release Prompting  链接   解决问题编码型越狱并不新鲜。以往方法通常将危险请求改写成特殊符号、替换字符或自定义语言，希望主模型能够理解，而安全模型无法识别。这类攻击依赖能力差异：过滤器不知道怎样解码。一旦安全模型学会相同规则，隐藏效果就可能消失。  理论不可能 vs 生产现实：Ball 等人 (2024) 从理论上证明，在标准密码学假设下，任何 prompt 输入过滤器都无法通用区分安全与恶意 prompt—— 但这是用密码学时间锁谜题（TLP）构造的存在性证明，从未在真实部署的 LLM 系统中验证。 资源不对称漏洞：生产环境的输入过滤器为了低成本高速运行，被设计成轻量模型（如 Llama Prompt Guard 2 仅 22M 参数、512-token 上下文窗口），而被保护的主 LLM 动辄数百 B 参数 ——...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/favicon.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">ZEPHeyrr</div><div class="author-info-description">我想事情是它本来该有的样子</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">72</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">45</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">1</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/zepheyrr"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">这是一个技术博客，用于自身学习记录。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%9F%BA%E6%9C%AC%E4%BF%A1%E6%81%AF"><span class="toc-number">1.</span> <span class="toc-text">基本信息</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E8%A7%A3%E5%86%B3%E9%97%AE%E9%A2%98%EF%BC%9A"><span class="toc-number">2.</span> <span class="toc-text">解决问题：</span></a></li><li class="toc-item toc-level-1"><a class="toc-link" href="#PhGPO"><span class="toc-number">3.</span> <span class="toc-text">PhGPO</span></a><ol class="toc-child"><li class="toc-item toc-level-3"><a class="toc-link" href="#%E5%B7%A5%E5%85%B7%E8%BD%AC%E7%A7%BB%E5%9B%BE%EF%BC%88MCP-%E6%94%AF%E6%92%91%EF%BC%89"><span class="toc-number">3.0.1.</span> <span class="toc-text">工具转移图（MCP 支撑）</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E4%BF%A1%E6%81%AF%E7%B4%A0-%E6%98%BE%E5%BC%8F%E8%BD%AC%E7%A7%BB%E5%85%88%E9%AA%8C"><span class="toc-number">3.0.2.</span> <span class="toc-text">信息素 &#x3D; 显式转移先验</span></a></li><li class="toc-item toc-level-3"><a class="toc-link" href="#%E6%B8%90%E8%BF%9B%E5%BC%8F%E8%AE%AD%E7%BB%83"><span class="toc-number">3.0.3.</span> <span class="toc-text">渐进式训练</span></a></li></ol></li></ol></li><li class="toc-item toc-level-1"><a class="toc-link" href="#%E5%AE%9E%E9%AA%8C"><span class="toc-number">4.</span> <span class="toc-text">实验</span></a></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/05/MUZZLE/" title="【论文阅读】【USENIX 26'】MUZZLE：针对间接提示注入的 Web 智能体自适应自动化红队框架"><img src="/2026/12/05/MUZZLE/QQ20261205-141705.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="【论文阅读】【USENIX 26'】MUZZLE：针对间接提示注入的 Web 智能体自适应自动化红队框架"/></a><div class="content"><a class="title" href="/2026/12/05/MUZZLE/" title="【论文阅读】【USENIX 26'】MUZZLE：针对间接提示注入的 Web 智能体自适应自动化红队框架">【论文阅读】【USENIX 26'】MUZZLE：针对间接提示注入的 Web 智能体自适应自动化红队框架</a><time datetime="2026-12-05T07:13:32.000Z" title="发表于 2026-12-05 15:13:32">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/05/METAPI/" title="【论文阅读】【NIPS 26'】METAPI：把工具基准改造成提示注入基准"><img src="/2026/12/05/METAPI/QQ20261205-141115.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="【论文阅读】【NIPS 26'】METAPI：把工具基准改造成提示注入基准"/></a><div class="content"><a class="title" href="/2026/12/05/METAPI/" title="【论文阅读】【NIPS 26'】METAPI：把工具基准改造成提示注入基准">【论文阅读】【NIPS 26'】METAPI：把工具基准改造成提示注入基准</a><time datetime="2026-12-05T04:13:32.000Z" title="发表于 2026-12-05 12:13:32">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/05/PhGPO/" title="【论文阅读】【NIPS 26'】PhGPO：提升大模型利用信息的效率，踩在巨人的肩膀上"><img src="/2026/12/05/PhGPO/QQ20261205-140340.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="【论文阅读】【NIPS 26'】PhGPO：提升大模型利用信息的效率，踩在巨人的肩膀上"/></a><div class="content"><a class="title" href="/2026/12/05/PhGPO/" title="【论文阅读】【NIPS 26'】PhGPO：提升大模型利用信息的效率，踩在巨人的肩膀上">【论文阅读】【NIPS 26'】PhGPO：提升大模型利用信息的效率，踩在巨人的肩膀上</a><time datetime="2026-12-05T03:13:32.000Z" title="发表于 2026-12-05 11:13:32">2026-12-05</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/11/15/dasaiyuanti3/" title="【CTFSHOW】 web入门大赛原题一（WEB690-）"><img src="/img/ctf.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="【CTFSHOW】 web入门大赛原题一（WEB690-）"/></a><div class="content"><a class="title" href="/2026/11/15/dasaiyuanti3/" title="【CTFSHOW】 web入门大赛原题一（WEB690-）">【CTFSHOW】 web入门大赛原题一（WEB690-）</a><time datetime="2026-11-15T10:40:44.000Z" title="发表于 2026-11-15 18:40:44">2026-11-15</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/11/15/sear/" title="【论文阅读】【MM 25'】SEAR：精准定制你的画像，骗人更容易"><img src="/2026/11/15/sear/QQ20261115-161622.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="【论文阅读】【MM 25'】SEAR：精准定制你的画像，骗人更容易"/></a><div class="content"><a class="title" href="/2026/11/15/sear/" title="【论文阅读】【MM 25'】SEAR：精准定制你的画像，骗人更容易">【论文阅读】【MM 25'】SEAR：精准定制你的画像，骗人更容易</a><time datetime="2026-11-15T08:13:32.000Z" title="发表于 2026-11-15 16:13:32">2026-11-15</time></div></div></div></div></div></div></main><footer id="footer"><div id="footer-wrap"><div class="copyright">&copy;2019 - 2026 By ZEPHeyrr</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.3.5</a><br>
+<img src="https://static.dy208.cn/o_1dfilp8ruo521thr1hvf18ji17soa.png">
+<a href="http://www.beian.miit.gov.cn/"  style="color:#f72b07" target="_blank">蜀ICP备2023008535号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  const loadMathjax = () => {
+    if (!window.MathJax) {
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          enableMenu: true,
+          renderActions: {
+            findScript: [10, doc => {
+              for (const node of document.querySelectorAll('script[type^="math/tex"]')) {
+                const display = !!node.type.match(/; *mode=display/)
+                const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display)
+                const text = document.createTextNode('')
+                node.parentNode.replaceChild(text, node)
+                math.start = {node: text, delim: '', n: 0}
+                math.end = {node: text, delim: '', n: 0}
+                doc.math.push(math)
+              }
+            }, '']
+          }
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/mathjax/es5/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.startup.document.state(0)
+      MathJax.texReset()
+      MathJax.typesetPromise()
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  window.pjax ? loadMathjax() : window.addEventListener('load', loadMathjax)
+})()</script></div><script src="https://cdn.bootcss.com/jquery/3.4.1/jquery.min.js"></script><script defer src="https://cdn.jsdelivr.net/combine/npm/jquery@latest/dist/jquery.min.js,gh/weilining/jsdelivr/jquery/circlemagic/circlemagic.min.js,gh/weilining/jsdelivr@latest/jquery/circlemagic/butterflycirclemagic.js"></script><script src="/js/feet.js"></script><script src="/js/snow.js"></script><script src="https://cdn.jsdelivr.net/gh/xiabo2/CDN@latest/fishes.js"></script><script src="https://cdn.bootcss.com/canvas-nest.js/1.0.0/canvas-nest.min.js"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div><!-- hexo injector body_end start --><script data-pjax src="https://unpkg.com/oh-my-live2d"></script><script>const oml2d = OML2D.loadOml2d({dockedPosition:"right",mobileDisplay:true,models:[{"path":"https://unpkg.com/live2d-widget-model-shizuku@1.0.5/assets/shizuku.model.json","mobilePosition":[-10,23],"mobileScale":0.1,"mobileStageStyle":{"width":180,"height":166},"motionPreloadStrategy":"IDLE","position":[-10,35],"scale":0.15,"stageStyle":{"width":250,"height":250}},{"path":"https://unpkg.com/live2d-widget-model-koharu@1.0.5/assets/koharu.model.json","scale":0.12,"position":[0,0],"stageStyle":{"width":250},"mobileScale":0.08,"mobilePosition":[0,0],"mobileStageStyle":{"width":180}},{"path":"https://unpkg.com/live2d-widget-model-haruto@1.0.5/assets/haruto.model.json","scale":0.12,"position":[0,0],"mobileScale":0.08,"mobilePosition":[0,0],"mobileStageStyle":{"width":180},"stageStyle":{"width":250}}],parentElement:document.body,primaryColor:"var(--btn-bg)",sayHello:false,tips:{style: {"width":230,"height":120,"left":"calc(50% - 20px)","top":"-100px"},mobileStyle: {"width":180,"height":80,"left":"calc(50% - 30px)","top":"-100px"},idleTips:{interval:15000,message:function(){
+  return axios.get('https://v1.hitokoto.cn?c=i')
+    .then(function (response) {
+      return response.data.hitokoto ;
+    })
+    .catch(function (error) {
+      console.error(error);
+    });
+}
+}}});</script><!-- hexo injector body_end end --></body></html>

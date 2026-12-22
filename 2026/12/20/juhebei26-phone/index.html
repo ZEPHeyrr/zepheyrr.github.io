@@ -1,0 +1,287 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="UTF-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1.0,viewport-fit=cover"><title>【聚合杯26】 手机取证 | 西风的学习记录</title><meta name="author" content="ZEPHeyrr"><meta name="copyright" content="ZEPHeyrr"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#ffffff"><meta name="description" content="题目Q1:设备对应的Android ID 优先查看userdata\data\system\users\0\settings_secure.xml中android_id字段的值，该文件中定义了用户级的Android ID；  userdata\data\system\users\0\settings_ssaid.xml中可以核对SSAID记录。   A1:67e76c8034b21156 Q2:设">
+<meta property="og:type" content="article">
+<meta property="og:title" content="【聚合杯26】 手机取证">
+<meta property="og:url" content="https://zepheyrr.github.io/2026/12/20/juhebei26-phone/index.html">
+<meta property="og:site_name" content="西风的学习记录">
+<meta property="og:description" content="题目Q1:设备对应的Android ID 优先查看userdata\data\system\users\0\settings_secure.xml中android_id字段的值，该文件中定义了用户级的Android ID；  userdata\data\system\users\0\settings_ssaid.xml中可以核对SSAID记录。   A1:67e76c8034b21156 Q2:设">
+<meta property="og:locale" content="zh_CN">
+<meta property="og:image" content="https://zepheyrr.github.io/img/phone-foren.png">
+<meta property="article:published_time" content="2026-12-20T10:40:44.000Z">
+<meta property="article:modified_time" content="2026-12-22T06:47:36.000Z">
+<meta property="article:author" content="ZEPHeyrr">
+<meta property="article:tag" content="j务">
+<meta property="article:tag" content="ctf-取证方向">
+<meta property="article:tag" content="聚合杯">
+<meta property="article:tag" content="安卓取证">
+<meta property="article:tag" content="手机取证">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:image" content="https://zepheyrr.github.io/img/phone-foren.png"><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "【聚合杯26】 手机取证",
+  "url": "https://zepheyrr.github.io/2026/12/20/juhebei26-phone/",
+  "image": "https://zepheyrr.github.io/img/phone-foren.png",
+  "datePublished": "2026-12-20T10:40:44.000Z",
+  "dateModified": "2026-12-22T06:47:36.000Z",
+  "author": [
+    {
+      "@type": "Person",
+      "name": "ZEPHeyrr",
+      "url": "https://zepheyrr.github.io/"
+    }
+  ]
+}</script><link rel="shortcut icon" href="/img/favicon.jpg"><link rel="canonical" href="https://zepheyrr.github.io/2026/12/20/juhebei26-phone/index.html"><link rel="preconnect" href="//cdn.jsdelivr.net"/><link rel="preconnect" href="//busuanzi.ibruce.info"/><link rel="stylesheet" href="/css/index.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free/css/all.min.css"><script>
+    (() => {
+      
+    const saveToLocal = {
+      set: (key, value, ttl) => {
+        if (!ttl) return
+        const expiry = Date.now() + ttl * 86400000
+        localStorage.setItem(key, JSON.stringify({ value, expiry }))
+      },
+      get: key => {
+        const itemStr = localStorage.getItem(key)
+        if (!itemStr) return undefined
+        const { value, expiry } = JSON.parse(itemStr)
+        if (Date.now() > expiry) {
+          localStorage.removeItem(key)
+          return undefined
+        }
+        return value
+      }
+    }
+
+    window.btf = {
+      saveToLocal,
+      getScript: (url, attr = {}) => new Promise((resolve, reject) => {
+        const script = document.createElement('script')
+        script.src = url
+        script.async = true
+        Object.entries(attr).forEach(([key, val]) => script.setAttribute(key, val))
+        script.onload = script.onreadystatechange = () => {
+          if (!script.readyState || /loaded|complete/.test(script.readyState)) resolve()
+        }
+        script.onerror = reject
+        document.head.appendChild(script)
+      }),
+      getCSS: (url, id) => new Promise((resolve, reject) => {
+        const link = document.createElement('link')
+        link.rel = 'stylesheet'
+        link.href = url
+        if (id) link.id = id
+        link.onload = link.onreadystatechange = () => {
+          if (!link.readyState || /loaded|complete/.test(link.readyState)) resolve()
+        }
+        link.onerror = reject
+        document.head.appendChild(link)
+      }),
+      addGlobalFn: (key, fn, name = false, parent = window) => {
+        if (!false && key.startsWith('pjax')) return
+        const globalFn = parent.globalFn || {}
+        globalFn[key] = globalFn[key] || {}
+        globalFn[key][name || Object.keys(globalFn[key]).length] = fn
+        parent.globalFn = globalFn
+      }
+    }
+  
+      
+      const activateDarkMode = () => {
+        document.documentElement.setAttribute('data-theme', 'dark')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d0d0d')
+        }
+      }
+      const activateLightMode = () => {
+        document.documentElement.setAttribute('data-theme', 'light')
+        if (document.querySelector('meta[name="theme-color"]') !== null) {
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff')
+        }
+      }
+
+      btf.activateDarkMode = activateDarkMode
+      btf.activateLightMode = activateLightMode
+
+      const theme = saveToLocal.get('theme')
+    
+          theme === 'dark' ? activateDarkMode() : theme === 'light' ? activateLightMode() : null
+        
+      
+      const asideStatus = saveToLocal.get('aside-status')
+      if (asideStatus !== undefined) {
+        document.documentElement.classList.toggle('hide-aside', asideStatus === 'hide')
+      }
+    
+      
+    const detectApple = () => {
+      if (/iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent)) {
+        document.documentElement.classList.add('apple')
+      }
+    }
+    detectApple()
+  
+    })()
+  </script><script>const GLOBAL_CONFIG = {
+  root: '/',
+  algolia: undefined,
+  localSearch: undefined,
+  translate: undefined,
+  highlight: {"plugin":"highlight.js","highlightCopy":true,"highlightLang":true,"highlightHeightLimit":false,"highlightFullpage":false,"highlightMacStyle":false},
+  copy: {
+    success: '复制成功',
+    error: '复制失败',
+    noSupport: '浏览器不支持'
+  },
+  relativeDate: {
+    homepage: false,
+    post: false
+  },
+  runtime: '',
+  dateSuffix: {
+    just: '刚刚',
+    min: '分钟前',
+    hour: '小时前',
+    day: '天前',
+    month: '个月前'
+  },
+  copyright: undefined,
+  lightbox: 'null',
+  Snackbar: undefined,
+  infinitegrid: {
+    js: 'https://cdn.jsdelivr.net/npm/@egjs/infinitegrid/dist/infinitegrid.min.js',
+    buttonText: '加载更多'
+  },
+  isPhotoFigcaption: false,
+  islazyloadPlugin: false,
+  isAnchor: false,
+  percent: {
+    toc: true,
+    rightside: false,
+  },
+  autoDarkmode: false
+}</script><script id="config-diff">var GLOBAL_CONFIG_SITE = {
+  title: '【聚合杯26】 手机取证',
+  isHighlightShrink: false,
+  isToc: true,
+  pageType: 'post'
+}</script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sviptzk/StaticFile_HEXO@latest/butterfly/css/macblack.css"><link rel="stylesheet" href="/css/mouse.css"><link rel="stylesheet" href="/css/trans.css"><meta name="generator" content="Hexo 7.3.0"></head><body><div id="sidebar"><div id="menu-mask"></div><div id="sidebar-menus"><div class="avatar-img text-center"><img src="/img/favicon.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="site-data text-center"><a href="/archives/"><div class="headline">文章</div><div class="length-num">78</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">80</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/Message/"><i class="fa-fw fa fa-envelope-open"></i><span> 留言</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div></div></div></div><div class="post" id="body-wrap"><header class="post-bg" id="page-header" style="background-image: url(/img/phone-foren.png);"><nav id="nav"><span id="blog-info"><a class="nav-site-title" href="/"><span class="site-name">西风的学习记录</span></a><a class="nav-page-title" href="/"><span class="site-name">【聚合杯26】 手机取证</span></a></span><div id="menus"><div class="menus_items"><div class="menus_item"><a class="site-page" href="/"><i class="fa-fw fas fa-home"></i><span> 首页</span></a></div><div class="menus_item"><a class="site-page" href="/tags/"><i class="fa-fw fas fa-tags"></i><span> 标签</span></a></div><div class="menus_item"><a class="site-page" href="/categories/"><i class="fa-fw fas fa-folder-open"></i><span> 分类</span></a></div><div class="menus_item"><a class="site-page" href="/Message/"><i class="fa-fw fa fa-envelope-open"></i><span> 留言</span></a></div><div class="menus_item"><a class="site-page" href="/link/"><i class="fa-fw fa fa-link"></i><span> 友链</span></a></div></div><div id="toggle-menu"><span class="site-page"><i class="fas fa-bars fa-fw"></i></span></div></div></nav><div id="post-info"><h1 class="post-title">【聚合杯26】 手机取证</h1><div id="post-meta"><div class="meta-firstline"><span class="post-meta-date"><i class="far fa-calendar-alt fa-fw post-meta-icon"></i><span class="post-meta-label">发表于</span><time class="post-meta-date-created" datetime="2026-12-20T10:40:44.000Z" title="发表于 2026-12-20 18:40:44">2026-12-20</time><span class="post-meta-separator">|</span><i class="fas fa-history fa-fw post-meta-icon"></i><span class="post-meta-label">更新于</span><time class="post-meta-date-updated" datetime="2026-12-22T06:47:36.000Z" title="更新于 2026-12-22 14:47:36">2026-12-22</time></span><span class="post-meta-categories"><span class="post-meta-separator">|</span><i class="fas fa-inbox fa-fw post-meta-icon"></i><a class="post-meta-categories" href="/categories/%E5%AD%A6%E4%B9%A0%E8%AE%B0%E5%BD%95/">学习记录</a></span></div><div class="meta-secondline"><span class="post-meta-separator">|</span><span class="post-meta-pv-cv" id="" data-flag-title=""><i class="far fa-eye fa-fw post-meta-icon"></i><span class="post-meta-label">浏览量:</span><span id="busuanzi_value_page_pv"><i class="fa-solid fa-spinner fa-spin"></i></span></span></div></div></div></header><main class="layout" id="content-inner"><div id="post"><article class="container post-content" id="article-container"><h1 id="题目"><a href="#题目" class="headerlink" title="题目"></a>题目</h1><h2 id="Q1-设备对应的Android-ID"><a href="#Q1-设备对应的Android-ID" class="headerlink" title="Q1:设备对应的Android ID"></a>Q1:设备对应的Android ID</h2><ul>
+<li><p>优先查看<code>userdata\data\system\users\0\settings_secure.xml</code>中<code>android_id</code>字段的值，该文件中定义了用户级的Android ID；</p>
+</li>
+<li><p><code>userdata\data\system\users\0\settings_ssaid.xml</code>中可以核对SSAID记录。</p>
+</li>
+</ul>
+<p><strong>A1</strong>:<code>67e76c8034b21156</code></p>
+<h2 id="Q2-设备最后连接SSID为“JHTJ”无线网络的时间"><a href="#Q2-设备最后连接SSID为“JHTJ”无线网络的时间" class="headerlink" title="Q2:设备最后连接SSID为“JHTJ”无线网络的时间"></a>Q2:设备最后连接SSID为“JHTJ”无线网络的时间</h2><ul>
+<li><code>Edata\misc\apexdata\com.android.wifi\WifiConfigStore.xml</code>中记录了用户网络配置，在其中搜寻“JHTJ”相关的<code>LastConnectedTime</code>字段，值是13毫秒时间戳，转换为北京时间后提交。</li>
+</ul>
+<p><strong>A2</strong>：<code>2026-05-11 12:52:46</code></p>
+<h2 id="Q3-6月4日中签结果里“通合发债”对应的认购资金为多少元"><a href="#Q3-6月4日中签结果里“通合发债”对应的认购资金为多少元" class="headerlink" title="Q3:6月4日中签结果里“通合发债”对应的认购资金为多少元"></a>Q3:6月4日中签结果里“通合发债”对应的认购资金为多少元</h2><ul>
+<li><p>可搜索范围比较大，先从短信查起。参照文件：<code>data\user_de\0\com.android.providers.telephony\databases\mmssms.db</code>。本题短信库没结果。</p>
+</li>
+<li><p>那就可能是图片。查看<code>E:/BaiduNetdiskDownload/userdata/data/media/0/DCIM</code>也没有发现相关图片。查看官方WP，发现是某浏览器的缓存截图。缓存位置：<code>data\data\com.ume.browser.hs\cache\image_manager_disk_cache\dd324409382f45b802cecee724c27cd40c0aafd1debf43b7b4540241cee06573.jpg</code></p>
+</li>
+</ul>
+<p><img src="/2026/12/20/juhebei26-phone/QQ20261220-135233.png" alt="dd324409382f45b802cecee724c27cd40c0aafd1debf43b7b4540241cee06573.jpg" title="dd324409382f45b802cecee724c27cd40c0aafd1debf43b7b4540241cee06573.jpg"></p>
+<p><strong>A3</strong>:1000</p>
+<h2 id="Q4-找到存有AI软件生成提示词的文件，该文件的-MD5-哈希值是什么，取后6位"><a href="#Q4-找到存有AI软件生成提示词的文件，该文件的-MD5-哈希值是什么，取后6位" class="headerlink" title="Q4:找到存有AI软件生成提示词的文件，该文件的 MD5 哈希值是什么，取后6位"></a>Q4:找到存有AI软件生成提示词的文件，该文件的 MD5 哈希值是什么，取后6位</h2><ul>
+<li>共享根目录<code>\data\media\0\tsc.txt</code>的文档为显眼候选，命名也最符合“提示词”。</li>
+</ul>
+<figure class="highlight powershell"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br></pre></td><td class="code"><pre><span class="line"><span class="variable">$p</span> = <span class="string">&#x27;userdata\data\media\0\tsc.txt&#x27;</span></span><br><span class="line"><span class="variable">$h</span> = (<span class="built_in">Get-FileHash</span> <span class="literal">-LiteralPath</span> <span class="variable">$p</span> <span class="literal">-Algorithm</span> MD5).Hash.ToLower()</span><br><span class="line"><span class="variable">$h</span></span><br><span class="line"><span class="variable">$h</span>.Substring(<span class="variable">$h</span>.Length - <span class="number">6</span>)</span><br></pre></td></tr></table></figure>
+
+<p><strong>A4</strong>:<code>e075be</code></p>
+<h2 id="Q5-嫌疑人登录-“简记事”-APP-所使用的邮箱账号"><a href="#Q5-嫌疑人登录-“简记事”-APP-所使用的邮箱账号" class="headerlink" title="Q5:嫌疑人登录 “简记事” APP 所使用的邮箱账号"></a>Q5:嫌疑人登录 “简记事” APP 所使用的邮箱账号</h2><ul>
+<li>简记事目录名为<code>com.minggo.notebook</code>，查看<code>data\user\0\com.minggo.notebook\databases\com.minggo.notebook.db</code>，未发现有价值信息。</li>
+<li>查看<code>data\user\0\com.minggo.notebook\shared_prefs\USER_CONFIG.xml</code>查看用户配置信息，无默认邮箱。</li>
+<li>在   <code>user\0\com.minggo.notebook\files\mmkv\mmkv.default</code>文件中扫描字符串’user’，可以得到一个邮箱：<code>epka1dbwic@lnovic.com</code></li>
+<li>类似<code>data\media\0\Android\data\com.minggo.notebook\files\MNoteBook\cache\cache_defaultuser.data</code>的文件中可能也有用户信息。</li>
+</ul>
+<p><strong>A5</strong>:<code>epka1dbwic@lnovic.com</code></p>
+<h2 id="Q6-嫌疑人使用DeepSeek生成挖矿赚大钱短视频提示词的时间"><a href="#Q6-嫌疑人使用DeepSeek生成挖矿赚大钱短视频提示词的时间" class="headerlink" title="Q6:嫌疑人使用DeepSeek生成挖矿赚大钱短视频提示词的时间"></a>Q6:嫌疑人使用DeepSeek生成挖矿赚大钱短视频提示词的时间</h2><ul>
+<li>dpsk主库在<code>user\0\com.deepseek.chat\databases\deepseek_chat_19c956f1-49c7-4117-8b10-abc1e34d000c.db</code>，先查看之。</li>
+</ul>
+<p><img src="/2026/12/20/juhebei26-phone/QQ20261222-123157.png"></p>
+<p>记录中有个<code>updated_at</code>字段，记录了生成时间戳。</p>
+<p><strong>A6</strong>:<code>20260519</code></p>
+<h2 id="Q7-嫌疑人通过AI视频生成软件一共制作了多少条视频？"><a href="#Q7-嫌疑人通过AI视频生成软件一共制作了多少条视频？" class="headerlink" title="Q7:嫌疑人通过AI视频生成软件一共制作了多少条视频？"></a>Q7:嫌疑人通过AI视频生成软件一共制作了多少条视频？</h2><ul>
+<li>检材内有即梦AI的安装，其主库位于<code>data\user\0\com.bytedance.dreamina\databases\dreamina.db</code></li>
+</ul>
+<p><img src="/2026/12/20/juhebei26-phone/QQ20261222-124427.png"></p>
+<p>aigc_data表中共3条记录。</p>
+<p><strong>A7</strong>:<code>3</code></p>
+<h2 id="Q8-嫌疑人利用AI工具生成的视频里，有多少个被下载保存至本地"><a href="#Q8-嫌疑人利用AI工具生成的视频里，有多少个被下载保存至本地" class="headerlink" title="Q8:嫌疑人利用AI工具生成的视频里，有多少个被下载保存至本地"></a>Q8:嫌疑人利用AI工具生成的视频里，有多少个被下载保存至本地</h2><ul>
+<li><code>data\user\0\com.bytedance.dreamina\databases\downloader.db</code>记录下载信息，共2条（缓存保存各一条）</li>
+</ul>
+<p><img src="/2026/12/20/juhebei26-phone/QQ20261222-124925.png"></p>
+<p><strong>A8</strong>:<code>2</code></p>
+<h2 id="Q9-history-record-id为35243399821068的视频生成所使用的模型名称是什么？"><a href="#Q9-history-record-id为35243399821068的视频生成所使用的模型名称是什么？" class="headerlink" title="Q9:history_record_id为35243399821068的视频生成所使用的模型名称是什么？"></a>Q9:history_record_id为35243399821068的视频生成所使用的模型名称是什么？</h2><ul>
+<li><code>data\user\0\com.bytedance.dreamina\databases\dreamina.db</code>，在<code>data_json</code>中<code>model_info.model_name</code>字段中存在模型名</li>
+</ul>
+<p><strong>A9</strong>:<code>seedance1.0fast</code></p>
+<h2 id="Q10-嫌疑人用于引流的直播软件名称"><a href="#Q10-嫌疑人用于引流的直播软件名称" class="headerlink" title="Q10:嫌疑人用于引流的直播软件名称"></a>Q10:嫌疑人用于引流的直播软件名称</h2><ul>
+<li><code>com.dbbjt.phonelive</code>为一个直播类应用，在安装目录中定位apk<code>data\system\packages.xml</code>，</li>
+</ul>
+<p><strong>A10</strong>：<code>播城</code></p>
+<h2 id="Q11-直播软件内与昵称“默认昵称1921”的粉丝的聊天记录中，发送失败的消息共有多少条"><a href="#Q11-直播软件内与昵称“默认昵称1921”的粉丝的聊天记录中，发送失败的消息共有多少条" class="headerlink" title="Q11:直播软件内与昵称“默认昵称1921”的粉丝的聊天记录中，发送失败的消息共有多少条"></a>Q11:直播软件内与昵称“默认昵称1921”的粉丝的聊天记录中，发送失败的消息共有多少条</h2><ul>
+<li><code>data\user\0\com.dbbjt.phonelive\files\1600035080_31373330373332\im.db</code>播城数据库，定位用户“默认昵称1921”sid为<code>1731375</code>。</li>
+</ul>
+<p><img src="/2026/12/20/juhebei26-phone/QQ20261222-135047.png"></p>
+<ul>
+<li><code>data\user\0\com.dbbjt.phonelive\files\1600035080_31373330373332\msg_0.db</code>有详细的聊天内容。</li>
+</ul>
+<p><img src="/2026/12/20/juhebei26-phone/QQ20261222-144418.png"></p>
+<p>这里还是需要仿真一下才知道有没有失败。</p>
+<p><strong>A11</strong>：<code>1</code></p>
+</article><div class="post-copyright"><div class="post-copyright__author"><span class="post-copyright-meta"><i class="fas fa-circle-user fa-fw"></i>文章作者: </span><span class="post-copyright-info"><a href="https://zepheyrr.github.io">ZEPHeyrr</a></span></div><div class="post-copyright__type"><span class="post-copyright-meta"><i class="fas fa-square-arrow-up-right fa-fw"></i>文章链接: </span><span class="post-copyright-info"><a href="https://zepheyrr.github.io/2026/12/20/juhebei26-phone/">https://zepheyrr.github.io/2026/12/20/juhebei26-phone/</a></span></div><div class="post-copyright__notice"><span class="post-copyright-meta"><i class="fas fa-circle-exclamation fa-fw"></i>版权声明: </span><span class="post-copyright-info">本博客所有文章除特别声明外，均采用 <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank">CC BY-NC-SA 4.0</a> 许可协议。转载请注明来源 <a href="https://zepheyrr.github.io" target="_blank">西风的学习记录</a>！</span></div></div><div class="tag_share"><div class="post-meta__tag-list"><a class="post-meta__tags" href="/tags/j%E5%8A%A1/">j务</a><a class="post-meta__tags" href="/tags/ctf-%E5%8F%96%E8%AF%81%E6%96%B9%E5%90%91/">ctf-取证方向</a><a class="post-meta__tags" href="/tags/%E8%81%9A%E5%90%88%E6%9D%AF/">聚合杯</a><a class="post-meta__tags" href="/tags/%E5%AE%89%E5%8D%93%E5%8F%96%E8%AF%81/">安卓取证</a><a class="post-meta__tags" href="/tags/%E6%89%8B%E6%9C%BA%E5%8F%96%E8%AF%81/">手机取证</a></div><div class="post-share"><div class="social-share" data-image="/img/phone-foren.png" data-sites="facebook,twitter,wechat,weibo,qq"></div><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/css/share.min.css" media="print" onload="this.media='all'"><script src="https://cdn.jsdelivr.net/npm/butterfly-extsrc/sharejs/dist/js/social-share.min.js" defer></script></div></div><nav class="pagination-post" id="pagination"><a class="pagination-related full-width" href="/2026/12/17/ctfshow-ssti/" title="【CTFSHOW】 web入门-SSTI"><img class="cover" src="/img/ctf.png" onerror="onerror=null;src='/img/404.jpg'" alt="cover of previous post"><div class="info"><div class="info-1"><div class="info-item-1">上一篇</div><div class="info-item-2">【CTFSHOW】 web入门-SSTI</div></div><div class="info-2"><div class="info-item-1">关于SSTISSTI（Server-Side Template Injection，服务端模板注入）发生在应用把不可信输入当成模板代码的一部分时。模板引擎会解析并执行这段输入，而不只是把它当普通文本显示。 12345# 安全：name 只是模板变量，内容是数据render_template(&quot;index.html&quot;, name=name)# 危险：name 先拼进模板源码，再参与编译render_template_string(&quot;&lt;h3&gt;&quot; + name + &quot;&lt;/h3&gt;&quot;)  WEB361GET传递的name参数是注入参数，name=&#123;&#123;7*7&#125;&#125; 返回 49；name=&#123;&#123;7*'7'&#125;&#125; 返回 7777777，符合 Flask 默认模板引擎 Jinja2 的特征。以下是测试内容： 123456&#123;&#123;config&#125;&#125;...</div></div></div></a></nav><div class="relatedPosts"><div class="headline"><i class="fas fa-thumbs-up fa-fw"></i><span>相关推荐</span></div><div class="relatedPosts-list"><a class="pagination-related" href="/2026/10/26/foren/" title="【CTFSHOW】 电子取证——套的签到题"><img class="cover" src="/img/ctf.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-26</div><div class="info-item-2">【CTFSHOW】 电子取证——套的签到题</div></div><div class="info-2"><div class="info-item-1">下载题目，是一个pcap包，题目提示为： 这是你沐师傅的站的流量，最近你沐师傅去跟着某讯搭了一个WP平台后发了一篇文章再测试了一下自己的网站就再也没去管过平台了。结果被某位名字貌似大概可能叫**g4_simon**的大黑阔给hack掉了网站，并进行了一些操作拿到了沐师傅放在平台里的信息。由于沐师傅说他摆烂了不想自己研究，于是将流量附件放了出来叫大家来帮忙找一找。 找到三段**你觉得像flag的内容**并用下划线组合，即ctfshow&#123;A1_A2_A3&#125;，找不到就算了，摆烂了。 ~~如果交不上就算了，摆烂了~~ (其实签到题是PC1和CP1) 以此签到题为例，整理一下流量分析题目的分析流程。分析工具：wireshark Step1-PCAP包全局画像 统计-捕获文件属性，判断是短期流量还是长期流量    统计-协议分级，本题里http包占主导地位    统计-会话，本题中的两个ip间开了大量短连接,存在扫描和工具化特征    统计-端点，确认没有其他内网主机参与，排除横向移动   Step2-整理HTTP...</div></div></div></a><a class="pagination-related" href="/2026/10/31/foren1/" title="【CTFSHOW】 电子取证——JiaJia—CP1~3"><img class="cover" src="/img/ctf.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-31</div><div class="info-item-2">【CTFSHOW】 电子取证——JiaJia—CP1~3</div></div><div class="info-2"><div class="info-item-1">依托工具：volatility2.6 命令格式：  插件（plugin）是一条“查询”：遍历内核链表、扫内存池、解析注册表 hive…… 这些结构体都是虚拟地址里的，插件必须先把虚拟地址翻译成物理偏移，这就需要 符号表（内核 PDB，知道每个结构体字段在哪个偏移）。 Vol2：符号表就是 profile（Win7SP1x64），偏移写死。 Vol3：自动从微软符号服务器下载 PDB 并转成 ISF，所以不需要 --profile，但第一次要联网。    12345# Vol3vol -f &lt;镜像&gt; [全局参数] &lt;插件&gt; [插件参数]# Vol2vol.py -f &lt;镜像&gt; --profile=&lt;Profile&gt; &lt;插件&gt; [插件参数]  JiaJia-CP-1 下载文件：镜像文件（JiaJia_Co.raw）是物理内存的快照  查看这是什么系统：  1volatility_2.6_win64_standalone.exe -f .\JiaJia_Co.raw imageinfo   这个镜像是 Win7 SP1...</div></div></div></a><a class="pagination-related" href="/2026/11/11/foren2/" title="【CTFSHOW】 电子取证——JiaJia—PC1~3"><img class="cover" src="/img/ctf.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-11-11</div><div class="info-item-2">【CTFSHOW】 电子取证——JiaJia—PC1~3</div></div><div class="info-2"><div class="info-item-1">取证软件FTK Imager这个题目下载解压后会得到两个e01、e02后缀的文件，属于EWF（EnCase Expert Witness Format）取证文件。为了查看内中的数据，我们依托FTK Imager+VMware将其仿真起来，以下是操作步骤。 Step1挂载模拟Step1.1挂载镜像File-&gt;Image Mounting 弹出的页面中选择e01文件，选择可写模式，点击mount挂载，并记下驱动器号。  挂载成功后，源文件所在路径会生成一个缓存文件。  Step1.2虚拟机仿真新建虚拟机-&gt;自定义（高级）-&gt;下一步，虚拟机硬件默认设置-&gt;稍后安装操作系统  填写名称，位置可以自行选择 固件类型选UEFI  处理器、内存自行选择，有条件就多分一些。   网络链接选择NAT-&gt;IO选择 LSI Logic SAS-&gt;磁盘选择SATA类型-&gt;使用物理磁盘-&gt;设备选择FTK imager的驱动器号（比如我之前选择的是Physical...</div></div></div></a><a class="pagination-related" href="/2026/10/16/DarkGram/" title="【论文阅读】【USENIX 26&#39;】DarkGram： TG上网络犯罪活动渠道分析"><img class="cover" src="/2026/10/16/DarkGram/QQ20261016-194541.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-16</div><div class="info-item-2">【论文阅读】【USENIX 26&#39;】DarkGram： TG上网络犯罪活动渠道分析</div></div><div class="info-2"><div class="info-item-1">论文信息 论文标题：DarkGram: A Large-Scale Analysis of Cybercriminal Activity Channels on Telegram  链接   解决问题 Telegram 已成为网络犯罪新温床：传统地下论坛因执法打击萎缩后，犯罪分子转向 Telegram 广播频道，其内容审核宽松、可达性强，却缺乏大规模系统性研究。 内容危害不明：这些频道向 2380 万订阅者传播被盗凭证、盗版软件、黑客工具等恶意内容，但订阅者是否意识到风险、危害程度如何，此前无人量化。 执法响应滞后：人工举报渠道效率低，Telegram 对成熟大频道的删除率仅 19%，且犯罪者可迅速迁移新频道保留粉丝，现有手段难以主动发现新兴恶意频道。  DarkGram DarkGram 框架，包含三个核心模块：  数据采集与分类体系：通过 Telemetrio 目录识别 339 个恶意活动频道（CACs），将其分为五类 —— 凭证泄露、盗版软件、黑帽资源、盗版媒体、社交媒体操纵。 BERT 自动分类器：基于手动标注的 3098 条帖子训练 BERT...</div></div></div></a><a class="pagination-related" href="/2026/10/16/HSL/" title="【论文阅读】【USENIX 26&#39;】高风险，低确定性：评估勒索软件溯源中高级妥协指标的有效性"><img class="cover" src="/2026/10/16/HSL/QQ20261016-195345.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-16</div><div class="info-item-2">【论文阅读】【USENIX 26&#39;】高风险，低确定性：评估勒索软件溯源中高级妥协指标的有效性</div></div><div class="info-2"><div class="info-item-1">论文信息 标题：High Stakes, Low Certainty: Evaluating the Efficacy of High-Level Indicators of Compromise in Ransomware Attribution  链接   解决问题 勒索软件归因的制裁筛查困境：受害者支付赎金前必须确认攻击者不在制裁名单上，否则面临高额罚款甚至刑事追责，但归因过程高度依赖指标（IoC）的可靠性。 “痛苦金字塔” 模型未经实证检验：业界普遍认为高层指标（TTPs，即战术技术流程）比低层指标（文件哈希、IP 等）更难被攻击者更改、更具归因价值，但这一假设从未在勒索软件场景中被实证验证。 RaaS 生态加剧归因复杂性：勒索软件即服务（RaaS）模式下频繁的品牌重塑（rebranding）和 affiliates 共享工具，导致同一威胁 actor 的 “特征” 碎片化，不同 actor 之间反而高度重叠。 数据碎片化：各厂商和机构的威胁情报不共享，覆盖率差异大，可能导致遗漏制裁实体的风险盲区。  论文核心方法混合研究方法，包含两个互补组件：  专家访谈（定性）：对...</div></div></div></a><a class="pagination-related" href="/2026/10/16/UNITE/" title="【论文阅读】【CVPR 25&#39;】合成视频检测：从人脸或背景操控到完全AI生成"><img class="cover" src="/2026/10/16/UNITE/QQ20261016-200713.png" alt="cover"><div class="info text-center"><div class="info-1"><div class="info-item-1"><i class="far fa-calendar-alt fa-fw"></i> 2026-10-16</div><div class="info-item-2">【论文阅读】【CVPR 25&#39;】合成视频检测：从人脸或背景操控到完全AI生成</div></div><div class="info-2"><div class="info-item-1">论文信息 标题：通用合成视频检测器：从人脸或背景操控到完全由AI生成的内容  链接   解决问题 现有检测器只认人脸：主流 DeepFake 检测方法（face-swap、lip-sync 检测）均以人为中心，必须先检测到人脸才能推理 —— 一旦视频中无人脸（如纯背景篡改、T2V&#x2F;I2V 全 AI 生成内容），直接失效。 生成模型进化超出检测能力：Flux、Runway、Sora 等 T2V&#x2F;I2V 模型可生成无缝背景篡改和完全合成的视频（含非人类主体），传统 face-centric 检测器在这类新内容上表现骤降。 训练 - 测试域差：开源 DeepFake 数据集普遍只含人脸篡改，缺乏背景篡改和全合成样本，导致模型过拟合到面部区域，跨域泛化能力差。 缺乏统一检测器：需要一个模型同时覆盖三类内容 —— 真人 + 人脸篡改、真人 + 背景篡改、完全 AI 生成 —— 而非为每类任务单独训练专用检测器。   UNITE（Universal Network for Identifying Tampered and synthEtic videos）UNITE...</div></div></div></a></div></div></div><div class="aside-content" id="aside-content"><div class="card-widget card-info text-center"><div class="avatar-img"><img src="/img/favicon.jpg" onerror="this.onerror=null;this.src='/img/friend_404.gif'" alt="avatar"/></div><div class="author-info-name">ZEPHeyrr</div><div class="author-info-description">我想事情是它本来该有的样子</div><div class="site-data"><a href="/archives/"><div class="headline">文章</div><div class="length-num">78</div></a><a href="/tags/"><div class="headline">标签</div><div class="length-num">80</div></a><a href="/categories/"><div class="headline">分类</div><div class="length-num">3</div></a></div><a id="card-info-btn" target="_blank" rel="noopener" href="https://github.com/zepheyrr"><i class="fab fa-github"></i><span>Follow Me</span></a></div><div class="card-widget card-announcement"><div class="item-headline"><i class="fas fa-bullhorn fa-shake"></i><span>公告</span></div><div class="announcement_content">这是一个技术博客，用于自身学习记录。</div></div><div class="sticky_layout"><div class="card-widget" id="card-toc"><div class="item-headline"><i class="fas fa-stream"></i><span>目录</span><span class="toc-percentage"></span></div><div class="toc-content"><ol class="toc"><li class="toc-item toc-level-1"><a class="toc-link" href="#%E9%A2%98%E7%9B%AE"><span class="toc-number">1.</span> <span class="toc-text">题目</span></a><ol class="toc-child"><li class="toc-item toc-level-2"><a class="toc-link" href="#Q1-%E8%AE%BE%E5%A4%87%E5%AF%B9%E5%BA%94%E7%9A%84Android-ID"><span class="toc-number">1.1.</span> <span class="toc-text">Q1:设备对应的Android ID</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Q2-%E8%AE%BE%E5%A4%87%E6%9C%80%E5%90%8E%E8%BF%9E%E6%8E%A5SSID%E4%B8%BA%E2%80%9CJHTJ%E2%80%9D%E6%97%A0%E7%BA%BF%E7%BD%91%E7%BB%9C%E7%9A%84%E6%97%B6%E9%97%B4"><span class="toc-number">1.2.</span> <span class="toc-text">Q2:设备最后连接SSID为“JHTJ”无线网络的时间</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Q3-6%E6%9C%884%E6%97%A5%E4%B8%AD%E7%AD%BE%E7%BB%93%E6%9E%9C%E9%87%8C%E2%80%9C%E9%80%9A%E5%90%88%E5%8F%91%E5%80%BA%E2%80%9D%E5%AF%B9%E5%BA%94%E7%9A%84%E8%AE%A4%E8%B4%AD%E8%B5%84%E9%87%91%E4%B8%BA%E5%A4%9A%E5%B0%91%E5%85%83"><span class="toc-number">1.3.</span> <span class="toc-text">Q3:6月4日中签结果里“通合发债”对应的认购资金为多少元</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Q4-%E6%89%BE%E5%88%B0%E5%AD%98%E6%9C%89AI%E8%BD%AF%E4%BB%B6%E7%94%9F%E6%88%90%E6%8F%90%E7%A4%BA%E8%AF%8D%E7%9A%84%E6%96%87%E4%BB%B6%EF%BC%8C%E8%AF%A5%E6%96%87%E4%BB%B6%E7%9A%84-MD5-%E5%93%88%E5%B8%8C%E5%80%BC%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%8C%E5%8F%96%E5%90%8E6%E4%BD%8D"><span class="toc-number">1.4.</span> <span class="toc-text">Q4:找到存有AI软件生成提示词的文件，该文件的 MD5 哈希值是什么，取后6位</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Q5-%E5%AB%8C%E7%96%91%E4%BA%BA%E7%99%BB%E5%BD%95-%E2%80%9C%E7%AE%80%E8%AE%B0%E4%BA%8B%E2%80%9D-APP-%E6%89%80%E4%BD%BF%E7%94%A8%E7%9A%84%E9%82%AE%E7%AE%B1%E8%B4%A6%E5%8F%B7"><span class="toc-number">1.5.</span> <span class="toc-text">Q5:嫌疑人登录 “简记事” APP 所使用的邮箱账号</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Q6-%E5%AB%8C%E7%96%91%E4%BA%BA%E4%BD%BF%E7%94%A8DeepSeek%E7%94%9F%E6%88%90%E6%8C%96%E7%9F%BF%E8%B5%9A%E5%A4%A7%E9%92%B1%E7%9F%AD%E8%A7%86%E9%A2%91%E6%8F%90%E7%A4%BA%E8%AF%8D%E7%9A%84%E6%97%B6%E9%97%B4"><span class="toc-number">1.6.</span> <span class="toc-text">Q6:嫌疑人使用DeepSeek生成挖矿赚大钱短视频提示词的时间</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Q7-%E5%AB%8C%E7%96%91%E4%BA%BA%E9%80%9A%E8%BF%87AI%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90%E8%BD%AF%E4%BB%B6%E4%B8%80%E5%85%B1%E5%88%B6%E4%BD%9C%E4%BA%86%E5%A4%9A%E5%B0%91%E6%9D%A1%E8%A7%86%E9%A2%91%EF%BC%9F"><span class="toc-number">1.7.</span> <span class="toc-text">Q7:嫌疑人通过AI视频生成软件一共制作了多少条视频？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Q8-%E5%AB%8C%E7%96%91%E4%BA%BA%E5%88%A9%E7%94%A8AI%E5%B7%A5%E5%85%B7%E7%94%9F%E6%88%90%E7%9A%84%E8%A7%86%E9%A2%91%E9%87%8C%EF%BC%8C%E6%9C%89%E5%A4%9A%E5%B0%91%E4%B8%AA%E8%A2%AB%E4%B8%8B%E8%BD%BD%E4%BF%9D%E5%AD%98%E8%87%B3%E6%9C%AC%E5%9C%B0"><span class="toc-number">1.8.</span> <span class="toc-text">Q8:嫌疑人利用AI工具生成的视频里，有多少个被下载保存至本地</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Q9-history-record-id%E4%B8%BA35243399821068%E7%9A%84%E8%A7%86%E9%A2%91%E7%94%9F%E6%88%90%E6%89%80%E4%BD%BF%E7%94%A8%E7%9A%84%E6%A8%A1%E5%9E%8B%E5%90%8D%E7%A7%B0%E6%98%AF%E4%BB%80%E4%B9%88%EF%BC%9F"><span class="toc-number">1.9.</span> <span class="toc-text">Q9:history_record_id为35243399821068的视频生成所使用的模型名称是什么？</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Q10-%E5%AB%8C%E7%96%91%E4%BA%BA%E7%94%A8%E4%BA%8E%E5%BC%95%E6%B5%81%E7%9A%84%E7%9B%B4%E6%92%AD%E8%BD%AF%E4%BB%B6%E5%90%8D%E7%A7%B0"><span class="toc-number">1.10.</span> <span class="toc-text">Q10:嫌疑人用于引流的直播软件名称</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#Q11-%E7%9B%B4%E6%92%AD%E8%BD%AF%E4%BB%B6%E5%86%85%E4%B8%8E%E6%98%B5%E7%A7%B0%E2%80%9C%E9%BB%98%E8%AE%A4%E6%98%B5%E7%A7%B01921%E2%80%9D%E7%9A%84%E7%B2%89%E4%B8%9D%E7%9A%84%E8%81%8A%E5%A4%A9%E8%AE%B0%E5%BD%95%E4%B8%AD%EF%BC%8C%E5%8F%91%E9%80%81%E5%A4%B1%E8%B4%A5%E7%9A%84%E6%B6%88%E6%81%AF%E5%85%B1%E6%9C%89%E5%A4%9A%E5%B0%91%E6%9D%A1"><span class="toc-number">1.11.</span> <span class="toc-text">Q11:直播软件内与昵称“默认昵称1921”的粉丝的聊天记录中，发送失败的消息共有多少条</span></a></li></ol></li></ol></div></div><div class="card-widget card-recent-post"><div class="item-headline"><i class="fas fa-history"></i><span>最新文章</span></div><div class="aside-list"><div class="aside-list-item"><a class="thumbnail" href="/2026/12/20/juhebei26-phone/" title="【聚合杯26】 手机取证"><img src="/img/phone-foren.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="【聚合杯26】 手机取证"/></a><div class="content"><a class="title" href="/2026/12/20/juhebei26-phone/" title="【聚合杯26】 手机取证">【聚合杯26】 手机取证</a><time datetime="2026-12-20T10:40:44.000Z" title="发表于 2026-12-20 18:40:44">2026-12-20</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/17/ctfshow-ssti/" title="【CTFSHOW】 web入门-SSTI"><img src="/img/ctf.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="【CTFSHOW】 web入门-SSTI"/></a><div class="content"><a class="title" href="/2026/12/17/ctfshow-ssti/" title="【CTFSHOW】 web入门-SSTI">【CTFSHOW】 web入门-SSTI</a><time datetime="2026-12-16T23:29:38.000Z" title="发表于 2026-12-17 07:29:38">2026-12-17</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/13/ctfshow-dasaiyuanti-5/" title="【CTFSHOW】 web入门大赛原题五（WEB696-）"><img src="/img/ctf.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="【CTFSHOW】 web入门大赛原题五（WEB696-）"/></a><div class="content"><a class="title" href="/2026/12/13/ctfshow-dasaiyuanti-5/" title="【CTFSHOW】 web入门大赛原题五（WEB696-）">【CTFSHOW】 web入门大赛原题五（WEB696-）</a><time datetime="2026-12-13T12:40:44.000Z" title="发表于 2026-12-13 20:40:44">2026-12-13</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/13/webspotter/" title="【论文阅读】【NDSS 26'】WEBSpotter：Web攻击藏在哪个字段里？"><img src="/2026/12/13/webspotter/QQ20261213-171650.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="【论文阅读】【NDSS 26'】WEBSpotter：Web攻击藏在哪个字段里？"/></a><div class="content"><a class="title" href="/2026/12/13/webspotter/" title="【论文阅读】【NDSS 26'】WEBSpotter：Web攻击藏在哪个字段里？">【论文阅读】【NDSS 26'】WEBSpotter：Web攻击藏在哪个字段里？</a><time datetime="2026-12-13T07:13:32.000Z" title="发表于 2026-12-13 15:13:32">2026-12-13</time></div></div><div class="aside-list-item"><a class="thumbnail" href="/2026/12/10/dasaiyuanti-4/" title="【CTFSHOW】 web入门大赛原题四（WEB694-695）"><img src="/img/ctf.png" onerror="this.onerror=null;this.src='/img/404.jpg'" alt="【CTFSHOW】 web入门大赛原题四（WEB694-695）"/></a><div class="content"><a class="title" href="/2026/12/10/dasaiyuanti-4/" title="【CTFSHOW】 web入门大赛原题四（WEB694-695）">【CTFSHOW】 web入门大赛原题四（WEB694-695）</a><time datetime="2026-12-10T12:40:44.000Z" title="发表于 2026-12-10 20:40:44">2026-12-10</time></div></div></div></div></div></div></main><footer id="footer"><div id="footer-wrap"><div class="copyright">&copy;2019 - 2026 By ZEPHeyrr</div><div class="framework-info"><span>框架 </span><a target="_blank" rel="noopener" href="https://hexo.io">Hexo 7.3.0</a><span class="footer-separator">|</span><span>主题 </span><a target="_blank" rel="noopener" href="https://github.com/jerryc127/hexo-theme-butterfly">Butterfly 5.3.5</a><br>
+<img src="https://static.dy208.cn/o_1dfilp8ruo521thr1hvf18ji17soa.png">
+<a href="http://www.beian.miit.gov.cn/"  style="color:#f72b07" target="_blank">蜀ICP备2023008535号</a></div></div></footer></div><div id="rightside"><div id="rightside-config-hide"><button id="readmode" type="button" title="阅读模式"><i class="fas fa-book-open"></i></button><button id="darkmode" type="button" title="日间和夜间模式切换"><i class="fas fa-adjust"></i></button><button id="hide-aside-btn" type="button" title="单栏和双栏切换"><i class="fas fa-arrows-alt-h"></i></button></div><div id="rightside-config-show"><button id="rightside-config" type="button" title="设置"><i class="fas fa-cog fa-spin"></i></button><button class="close" id="mobile-toc-button" type="button" title="目录"><i class="fas fa-list-ul"></i></button><button id="go-up" type="button" title="回到顶部"><span class="scroll-percent"></span><i class="fas fa-arrow-up"></i></button></div></div><div><script src="/js/utils.js"></script><script src="/js/main.js"></script><div class="js-pjax"><script>(() => {
+  const loadMathjax = () => {
+    if (!window.MathJax) {
+      window.MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          tags: 'none',
+        },
+        chtml: {
+          scale: 1.1
+        },
+        options: {
+          enableMenu: true,
+          renderActions: {
+            findScript: [10, doc => {
+              for (const node of document.querySelectorAll('script[type^="math/tex"]')) {
+                const display = !!node.type.match(/; *mode=display/)
+                const math = new doc.options.MathItem(node.textContent, doc.inputJax[0], display)
+                const text = document.createTextNode('')
+                node.parentNode.replaceChild(text, node)
+                math.start = {node: text, delim: '', n: 0}
+                math.end = {node: text, delim: '', n: 0}
+                doc.math.push(math)
+              }
+            }, '']
+          }
+        }
+      }
+
+      const script = document.createElement('script')
+      script.src = 'https://cdn.jsdelivr.net/npm/mathjax/es5/tex-mml-chtml.min.js'
+      script.id = 'MathJax-script'
+      script.async = true
+      document.head.appendChild(script)
+    } else {
+      MathJax.startup.document.state(0)
+      MathJax.texReset()
+      MathJax.typesetPromise()
+    }
+  }
+
+  btf.addGlobalFn('encrypt', loadMathjax, 'mathjax')
+  window.pjax ? loadMathjax() : window.addEventListener('load', loadMathjax)
+})()</script></div><script src="https://cdn.bootcss.com/jquery/3.4.1/jquery.min.js"></script><script defer src="https://cdn.jsdelivr.net/combine/npm/jquery@latest/dist/jquery.min.js,gh/weilining/jsdelivr/jquery/circlemagic/circlemagic.min.js,gh/weilining/jsdelivr@latest/jquery/circlemagic/butterflycirclemagic.js"></script><script src="/js/feet.js"></script><script src="/js/snow.js"></script><script src="https://cdn.jsdelivr.net/gh/xiabo2/CDN@latest/fishes.js"></script><script src="https://cdn.bootcss.com/canvas-nest.js/1.0.0/canvas-nest.min.js"></script><script async data-pjax src="//busuanzi.ibruce.info/busuanzi/2.3/busuanzi.pure.mini.js"></script></div><!-- hexo injector body_end start --><script data-pjax src="https://unpkg.com/oh-my-live2d"></script><script>const oml2d = OML2D.loadOml2d({dockedPosition:"right",mobileDisplay:true,models:[{"path":"https://unpkg.com/live2d-widget-model-shizuku@1.0.5/assets/shizuku.model.json","mobilePosition":[-10,23],"mobileScale":0.1,"mobileStageStyle":{"width":180,"height":166},"motionPreloadStrategy":"IDLE","position":[-10,35],"scale":0.15,"stageStyle":{"width":250,"height":250}},{"path":"https://unpkg.com/live2d-widget-model-koharu@1.0.5/assets/koharu.model.json","scale":0.12,"position":[0,0],"stageStyle":{"width":250},"mobileScale":0.08,"mobilePosition":[0,0],"mobileStageStyle":{"width":180}},{"path":"https://unpkg.com/live2d-widget-model-haruto@1.0.5/assets/haruto.model.json","scale":0.12,"position":[0,0],"mobileScale":0.08,"mobilePosition":[0,0],"mobileStageStyle":{"width":180},"stageStyle":{"width":250}}],parentElement:document.body,primaryColor:"var(--btn-bg)",sayHello:false,tips:{style: {"width":230,"height":120,"left":"calc(50% - 20px)","top":"-100px"},mobileStyle: {"width":180,"height":80,"left":"calc(50% - 30px)","top":"-100px"},idleTips:{interval:15000,message:function(){
+  return axios.get('https://v1.hitokoto.cn?c=i')
+    .then(function (response) {
+      return response.data.hitokoto ;
+    })
+    .catch(function (error) {
+      console.error(error);
+    });
+}
+}}});</script><!-- hexo injector body_end end --></body></html>
